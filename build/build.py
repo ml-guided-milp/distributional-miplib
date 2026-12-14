@@ -254,11 +254,8 @@ RENAMES = {
               r"we increased the RAM to 15G, due to memory errors at 5GB\.\)",
               "with a RAM allocation of 5G. For SRPN-Hard, MMCN-Very Hard, WF_OTS_UG-Hard and EXAM "
               "instances that had memory errors at 5GB, we increased the RAM to 15G."),
-             # Hardness labels capitalized; the home page shows no 2/3 suffixes (the domain pages keep them).
-             (r"<td>medium</td>", "<td>Medium</td>"), (r"<td>hard\d?</td>", "<td>Hard</td>"),
-             (r"<td>Hard\d</td>", "<td>Hard</td>"), (r"<td>[Vv]ery hard ?\d?</td>", "<td>Very hard</td>"),
-             (r"(Network</a></td>\s*)<td>Very easy</td>", r"\1<td>Very easy-BI</td>"),
-             (r"(<td>[A-Z][a-z]*(?: hard)?-B[CI])\d</td>", r"\1</td>")],  # MMCN: no 2/3/4 suffixes
+             # Hardness labels are copied from the domain pages by home_labels().
+             ],
 }
 
 
@@ -344,6 +341,42 @@ METRIC_HEADS, METRICS = home_metrics()
 METRICS_NOTE = ('<p class="table-note">Performance metrics (# Opt, Opt Time, NonOpt Gap, Integral): Gurobi (v10.0.3) '
                 'with a 1 hour time limit on the test set; see the <a href="index.html#h.1zwwx2um29bl">Dataset '
                 'Overview</a> for definitions.</p>')
+
+
+def domain_labels():
+    """Hardness labels of the domain-page statistics tables, keyed by (domain page, instance statistics)."""
+    labels = {}
+    for slug in SYNTHETIC + REAL:
+        for b in apply_edits(slug, pages[slug]["blocks"]):
+            if not ("<table" in b and "Hardness" in b and "# Constr" in b):
+                continue
+            soup = BeautifulSoup(b, "html.parser")
+            stat = [th.get_text(" ", strip=True) for th in soup.find("thead").find_all("th")].index("# Var B")
+            for tr in soup.find("tbody").find_all("tr"):
+                tds = tr.find_all("td")
+                labels[slug, tuple(td.get_text(strip=True) for td in tds[stat:stat + 4])] = tds[0].get_text(" ", strip=True)
+    return labels
+
+
+def home_labels(blocks):
+    """Give each home-table row the hardness label (with its 2/3/... suffix) used on its domain page."""
+    labels, out = domain_labels(), []
+    for b in blocks:
+        if "<table" in b and "# Opt" in b:
+            soup = BeautifulSoup(b, "html.parser")
+            for table in soup.find_all("table"):
+                page = None
+                for tr in table.find("tbody").find_all("tr"):
+                    tds = tr.find_all("td")
+                    if tds[0].find("a"):
+                        page = tds[0].find("a")["href"][:-len(".html")]
+                    stats = tuple(td.get_text(strip=True) for td in tds[3:7])
+                    if (page, stats) not in labels:
+                        raise ValueError(f"home: no {page} domain-page row with statistics {stats}")
+                    tds[1].string = labels[page, stats]
+            b = str(soup)
+        out.append(b)
+    return out
 
 
 def add_metrics(slug, blocks):
@@ -448,6 +481,8 @@ def sort_mmcn_rows(slug, blocks):
 def render(slug):
     page = pages[slug]
     blocks = apply_content(slug, apply_edits(slug, add_related_lit(slug, standardize_refs(page["blocks"]))))
+    if slug == "home":
+        blocks = home_labels(blocks)
     blocks = group_domain_rows(complete_refs(sort_mmcn_rows(slug, add_metrics(slug, blocks))))
     if slug == "home":
         title, subtitle = blocks[0], blocks[1]
