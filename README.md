@@ -20,5 +20,5 @@ The HTML files are generated; edit the inputs in `build/` and rebuild rather tha
 ```sh
 pip install beautifulsoup4
 python build/build.py build/source .          # regenerate all pages in the repository root
-python build/verify_site_links.py https://whuang-io.github.io/distributional-miplib/
+python build/verify_site_links.py https://ml-guided-milp.github.io/distributional-miplib/
 ```

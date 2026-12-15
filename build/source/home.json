@@ -3,7 +3,7 @@
  "blocks": [
   "<h1 id=\"h.9co9bilvafos\">Distributional MIPLIB</h1>",
   "<p>The first comprehensive standardized dataset for evaluating ML-guided MILP methods</p>",
-  "<h2 id=\"h.bm6aze3nrfwb\">NEW: Distributional MIPLIB is now on Hugging Face <a href=\"https://huggingface.co/datasets/weiminhu/D-MIPLIB\">[link]</a> !</h2>",
+  "<h2 id=\"h.bm6aze3nrfwb\">NEW: Distributional MIPLIB is now on Hugging Face <a href=\"https://huggingface.co/datasets/dmiplib/D-MIPLIB\">[link]</a> !</h2>",
   "<h2 id=\"h.k1y9jjd709pa\">About</h2>",
   "<p>Distributional MIPLIB <a href=\"https://www.arxiv.org/abs/2406.06954\">[arXiv Preprint]</a> is the <strong>first</strong> comprehensive standardized dataset for evaluating ML-guided Mixed Integer Linear Programming (MILP) solving. It contains MILP distributions from 13 domains, classified into different hardness levels.</p>",
   "<h2 id=\"h.3mxbmscnekwe\">Background</h2>",
